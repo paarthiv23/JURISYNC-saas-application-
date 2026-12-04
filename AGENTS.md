@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep each workspace destination in its own TanStack route with shared navigation in the root shell, so every screen is directly addressable.
+- Keep hackathon analyses in a root React context with deterministic browser-safe assessment logic; session-only demo data avoids implying connected AI or persistent legal records.
+- Separate legal evidence status from applicability and engineering controls; illustrative assessments must never generate statutory citations or declare compliance.

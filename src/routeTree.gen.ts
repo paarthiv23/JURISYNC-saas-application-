@@ -10,33 +10,180 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AmendmentsRouteImport } from './routes/amendments'
+import { Route as AnalyzerRouteImport } from './routes/analyzer'
+import { Route as ArchitectureRouteImport } from './routes/architecture'
+import { Route as ConflictsRouteImport } from './routes/conflicts'
+import { Route as EvidenceRouteImport } from './routes/evidence'
+import { Route as IntelligenceRouteImport } from './routes/intelligence'
+import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as ResultsRouteImport } from './routes/results'
+import { Route as RightsRouteImport } from './routes/rights'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AmendmentsRoute = AmendmentsRouteImport.update({
+  id: '/amendments',
+  path: '/amendments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnalyzerRoute = AnalyzerRouteImport.update({
+  id: '/analyzer',
+  path: '/analyzer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArchitectureRoute = ArchitectureRouteImport.update({
+  id: '/architecture',
+  path: '/architecture',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConflictsRoute = ConflictsRouteImport.update({
+  id: '/conflicts',
+  path: '/conflicts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EvidenceRoute = EvidenceRouteImport.update({
+  id: '/evidence',
+  path: '/evidence',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IntelligenceRoute = IntelligenceRouteImport.update({
+  id: '/intelligence',
+  path: '/intelligence',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportsRoute = ReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResultsRoute = ResultsRouteImport.update({
+  id: '/results',
+  path: '/results',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RightsRoute = RightsRouteImport.update({
+  id: '/rights',
+  path: '/rights',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/amendments': typeof AmendmentsRoute
+  '/analyzer': typeof AnalyzerRoute
+  '/architecture': typeof ArchitectureRoute
+  '/conflicts': typeof ConflictsRoute
+  '/evidence': typeof EvidenceRoute
+  '/intelligence': typeof IntelligenceRoute
+  '/reports': typeof ReportsRoute
+  '/results': typeof ResultsRoute
+  '/rights': typeof RightsRoute
+  '/settings': typeof SettingsRoute
+  '/welcome': typeof WelcomeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/amendments': typeof AmendmentsRoute
+  '/analyzer': typeof AnalyzerRoute
+  '/architecture': typeof ArchitectureRoute
+  '/conflicts': typeof ConflictsRoute
+  '/evidence': typeof EvidenceRoute
+  '/intelligence': typeof IntelligenceRoute
+  '/reports': typeof ReportsRoute
+  '/results': typeof ResultsRoute
+  '/rights': typeof RightsRoute
+  '/settings': typeof SettingsRoute
+  '/welcome': typeof WelcomeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/amendments': typeof AmendmentsRoute
+  '/analyzer': typeof AnalyzerRoute
+  '/architecture': typeof ArchitectureRoute
+  '/conflicts': typeof ConflictsRoute
+  '/evidence': typeof EvidenceRoute
+  '/intelligence': typeof IntelligenceRoute
+  '/reports': typeof ReportsRoute
+  '/results': typeof ResultsRoute
+  '/rights': typeof RightsRoute
+  '/settings': typeof SettingsRoute
+  '/welcome': typeof WelcomeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/amendments'
+    | '/analyzer'
+    | '/architecture'
+    | '/conflicts'
+    | '/evidence'
+    | '/intelligence'
+    | '/reports'
+    | '/results'
+    | '/rights'
+    | '/settings'
+    | '/welcome'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/amendments'
+    | '/analyzer'
+    | '/architecture'
+    | '/conflicts'
+    | '/evidence'
+    | '/intelligence'
+    | '/reports'
+    | '/results'
+    | '/rights'
+    | '/settings'
+    | '/welcome'
+  id:
+    | '__root__'
+    | '/'
+    | '/amendments'
+    | '/analyzer'
+    | '/architecture'
+    | '/conflicts'
+    | '/evidence'
+    | '/intelligence'
+    | '/reports'
+    | '/results'
+    | '/rights'
+    | '/settings'
+    | '/welcome'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AmendmentsRoute: typeof AmendmentsRoute
+  AnalyzerRoute: typeof AnalyzerRoute
+  ArchitectureRoute: typeof ArchitectureRoute
+  ConflictsRoute: typeof ConflictsRoute
+  EvidenceRoute: typeof EvidenceRoute
+  IntelligenceRoute: typeof IntelligenceRoute
+  ReportsRoute: typeof ReportsRoute
+  ResultsRoute: typeof ResultsRoute
+  RightsRoute: typeof RightsRoute
+  SettingsRoute: typeof SettingsRoute
+  WelcomeRoute: typeof WelcomeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +195,99 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/amendments': {
+      id: '/amendments'
+      path: '/amendments'
+      fullPath: '/amendments'
+      preLoaderRoute: typeof AmendmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/analyzer': {
+      id: '/analyzer'
+      path: '/analyzer'
+      fullPath: '/analyzer'
+      preLoaderRoute: typeof AnalyzerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/architecture': {
+      id: '/architecture'
+      path: '/architecture'
+      fullPath: '/architecture'
+      preLoaderRoute: typeof ArchitectureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conflicts': {
+      id: '/conflicts'
+      path: '/conflicts'
+      fullPath: '/conflicts'
+      preLoaderRoute: typeof ConflictsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/evidence': {
+      id: '/evidence'
+      path: '/evidence'
+      fullPath: '/evidence'
+      preLoaderRoute: typeof EvidenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/intelligence': {
+      id: '/intelligence'
+      path: '/intelligence'
+      fullPath: '/intelligence'
+      preLoaderRoute: typeof IntelligenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports': {
+      id: '/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/results': {
+      id: '/results'
+      path: '/results'
+      fullPath: '/results'
+      preLoaderRoute: typeof ResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rights': {
+      id: '/rights'
+      path: '/rights'
+      fullPath: '/rights'
+      preLoaderRoute: typeof RightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AmendmentsRoute: AmendmentsRoute,
+  AnalyzerRoute: AnalyzerRoute,
+  ArchitectureRoute: ArchitectureRoute,
+  ConflictsRoute: ConflictsRoute,
+  EvidenceRoute: EvidenceRoute,
+  IntelligenceRoute: IntelligenceRoute,
+  ReportsRoute: ReportsRoute,
+  ResultsRoute: ResultsRoute,
+  RightsRoute: RightsRoute,
+  SettingsRoute: SettingsRoute,
+  WelcomeRoute: WelcomeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

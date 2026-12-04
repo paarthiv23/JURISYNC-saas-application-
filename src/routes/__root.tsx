@@ -12,6 +12,9 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { AnalysisProvider } from "@/components/jurisync/store";
+import { AppShell } from "@/components/jurisync/shell";
+import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
   return (
@@ -81,16 +84,25 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "JuriSync — Where Law Meets Engineering" },
+      {
+        name: "description",
+        content: "Evidence-first regulatory assessment and architecture decision support.",
+      },
+      { name: "author", content: "JuriSync" },
+      { property: "og:title", content: "JuriSync — Where Law Meets Engineering" },
+      {
+        property: "og:description",
+        content: "Evidence-first regulatory assessment and architecture decision support.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;650;700;750;800&display=swap",
+      },
       {
         rel: "stylesheet",
         href: appCss,
@@ -124,7 +136,12 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <AnalysisProvider>
+        <AppShell>
+          <Outlet />
+        </AppShell>
+        <Toaster />
+      </AnalysisProvider>
     </QueryClientProvider>
   );
 }
