@@ -162,11 +162,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <PanelLeft className="text-muted-foreground" />
           </Button>
-          <span className="text-[12px] font-semibold">{page}</span>
+          <span className="text-[12px] font-semibold truncate min-w-0">{page}</span>
           <div className="ml-auto flex items-center gap-4">
             <Button
               variant="ghost"
-              className="hidden md:flex text-muted-foreground font-normal text-[11px]"
+              className="hidden lg:flex text-muted-foreground font-normal text-[11px]"
               onClick={() => {
                 setQuery("");
                 setSearch(true);
