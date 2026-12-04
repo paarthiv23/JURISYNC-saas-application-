@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { AlertTriangle, ArrowRight, FileSearch, LoaderCircle, ShieldCheck } from "lucide-react";
+import { ArrowRight, FileSearch, LoaderCircle, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { evidenceWarning } from "@/lib/jurisync";
 import type { ReactNode } from "react";
 export function Brand() {
   return (
@@ -36,17 +35,6 @@ export function PageHeading({
 }
 export function Status({ children, tone = "neutral" }: { children: ReactNode; tone?: string }) {
   return <span className={`status ${tone}`}>{children}</span>;
-}
-export function EvidenceBanner() {
-  return (
-    <div className="evidence-banner">
-      <AlertTriangle className="size-4 shrink-0 mt-0.5" />
-      <div>
-        <strong>{evidenceWarning}</strong>
-        <p>Illustrative assessment only. No live AI or verified legal retrieval is connected.</p>
-      </div>
-    </div>
-  );
 }
 export function EmptyAnalysis() {
   return (

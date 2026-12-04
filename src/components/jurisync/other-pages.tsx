@@ -20,9 +20,9 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { architecturesFor, frameworks, rights } from "@/lib/jurisync";
+import { architecturesFor, evidenceWarning, frameworks, rights } from "@/lib/jurisync";
 import heroAsset from "@/assets/jurisync-architecture.png.asset.json";
-import { Brand, DetailBlock, EmptyAnalysis, EvidenceBanner, PageHeading, Status } from "./shared";
+import { Brand, DetailBlock, EmptyAnalysis, PageHeading, Status } from "./shared";
 import { useAnalyses } from "./store";
 export function AmendmentSimulator() {
   const [previous, setPrevious] = useState("Support access is reviewed quarterly.");
@@ -193,7 +193,6 @@ export function Reports() {
           ))}
         </select>
       </div>
-      <EvidenceBanner />
       <div className="panel p-7 mb-6">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
@@ -281,6 +280,16 @@ export function Settings() {
         description="Manage your presentation workspace and session data."
       />
       <div className="max-w-3xl space-y-6">
+        <section className="panel p-6" aria-labelledby="legal-info">
+          <h2 id="legal-info" className="font-bold text-[15px] mb-3">
+            About · Legal information
+          </h2>
+          <p className="text-[13px] text-muted-foreground leading-relaxed">
+            {evidenceWarning} JuriSync assessments are simulated and illustrative. No live AI or
+            verified legal retrieval is connected, legal evidence has not been independently
+            verified, and architecture options are not guarantees of compliance.
+          </p>
+        </section>
         <section className="panel p-6">
           <h2 className="font-bold text-[15px] mb-5">Workspace details</h2>
           <form

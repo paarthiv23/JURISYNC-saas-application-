@@ -26,7 +26,7 @@ import {
   rights,
   type Conflict,
 } from "@/lib/jurisync";
-import { DetailBlock, EmptyAnalysis, EvidenceBanner, PageHeading, Status } from "./shared";
+import { DetailBlock, EmptyAnalysis, PageHeading, Status } from "./shared";
 import { useAnalyses } from "./store";
 export function ConflictMatrix() {
   const { active } = useAnalyses();
@@ -54,7 +54,6 @@ export function ConflictMatrix() {
           </Link>
         </Button>
       </PageHeading>
-      <EvidenceBanner />
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         {[
           { label: "Candidate frameworks", value: active.frameworks.length, tone: "blue" },
@@ -210,7 +209,6 @@ export function ArchitectureLab() {
           </Link>
         </Button>
       </PageHeading>
-      <EvidenceBanner />
       <p className="text-[12px] text-muted-foreground mb-6">
         Illustrative design approaches for the selected data flow, not guaranteed legally compliant
         solutions. Applicability and implementation require review.
@@ -303,7 +301,6 @@ export function LegalIntelligence() {
         title="Legal Intelligence"
         description="Understand the scope of supported frameworks before making an applicability decision."
       />
-      <EvidenceBanner />
       <div className="relative mb-6 max-w-lg">
         <Search className="absolute left-3 top-3 size-4 text-muted-foreground" />
         <input
@@ -370,7 +367,6 @@ export function RightsGuardian() {
         title="Rights Guardian"
         description={`Mandatory rights remain intact · ${active.feature.name}`}
       />
-      <EvidenceBanner />
       <div className="panel">
         <div className="panel-heading">
           <h2>Rights validation checklist</h2>
@@ -488,7 +484,6 @@ export function EvidenceVault() {
           Export CSV
         </Button>
       </PageHeading>
-      <EvidenceBanner />
       <div className="panel">
         <div className="p-5 flex gap-3 flex-wrap">
           <div className="relative flex-1 min-w-[180px]">

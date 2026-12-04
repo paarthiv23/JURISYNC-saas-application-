@@ -17,7 +17,7 @@ import {
   validateFeature,
   type Feature,
 } from "@/lib/jurisync";
-import { DetailBlock, EmptyAnalysis, EvidenceBanner, PageHeading, Status } from "./shared";
+import { DetailBlock, EmptyAnalysis, PageHeading, Status } from "./shared";
 import { useAnalyses } from "./store";
 const countries = ["India", "United States", "European Union", "California", "Canada", "Other"];
 export function Analyzer({ demo = false }: { demo?: boolean }) {
@@ -91,7 +91,6 @@ export function Analyzer({ demo = false }: { demo?: boolean }) {
           Load demo scenario
         </Button>
       </PageHeading>
-      <EvidenceBanner />
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_260px] gap-6">
         <form className="panel" onSubmit={submit} aria-busy={busy}>
           <fieldset disabled={busy} className="contents">
@@ -274,7 +273,6 @@ export function Results() {
           </Link>
         </Button>
       </PageHeading>
-      <EvidenceBanner />
       <section className="panel detail-block mb-6">
         <div className="flex gap-3 flex-wrap mb-4">
           <Status tone="blue">{active.demo ? "Demo scenario" : "Illustrative assessment"}</Status>
