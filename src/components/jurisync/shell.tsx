@@ -87,6 +87,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               to={item.path}
               title={collapsed ? item.name : undefined}
               className={`nav-link ${pathname === item.path ? "active" : ""}`}
+              aria-current={pathname === item.path ? "page" : undefined}
               onClick={() => setMobile(false)}
             >
               <item.icon />
@@ -115,6 +116,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               to="/settings"
               className={`nav-link ${pathname === "/settings" ? "active" : ""}`}
               title="Settings"
+              aria-current={pathname === "/settings" ? "page" : undefined}
               onClick={() => setMobile(false)}
             >
               <Settings2 />
@@ -131,10 +133,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <p className="text-[9px] mt-0.5">Session-only data</p>
               </div>
               <Button
-                className="ml-auto text-sidebar-foreground"
+                className="ml-auto text-sidebar-foreground sm:hidden"
                 size="icon"
                 variant="ghost"
                 title="Close navigation"
+                aria-label="Close navigation"
                 onClick={() => setMobile(false)}
               >
                 <X className="sm:hidden" />
@@ -151,8 +154,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             aria-label="Toggle navigation"
             title="Toggle navigation"
             onClick={() => {
-              if (window.innerWidth <= 640) setMobile((v) => !v);
-              else setCollapsed((v) => !v);
+              if (window.innerWidth < 640) {
+                setCollapsed(false);
+                setMobile((v) => !v);
+              } else setCollapsed((v) => !v);
             }}
           >
             <PanelLeft className="text-muted-foreground" />
@@ -162,7 +167,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Button
               variant="ghost"
               className="hidden md:flex text-muted-foreground font-normal text-[11px]"
-              onClick={() => setSearch(true)}
+              onClick={() => {
+                setQuery("");
+                setSearch(true);
+              }}
             >
               <Search />
               Search workspace
@@ -207,6 +215,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             onChange={(e) => setQuery(e.target.value)}
           />
           <div className="space-y-1">
+            {!navItems.some((n) => n.name.toLowerCase().includes(query.toLowerCase())) && (
+              <p role="status" className="text-sm text-muted-foreground py-4">
+                No matching destinations.
+              </p>
+            )}
             {navItems
               .filter((n) => n.name.toLowerCase().includes(query.toLowerCase()))
               .map((n) => (

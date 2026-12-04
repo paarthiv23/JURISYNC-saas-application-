@@ -14,4 +14,20 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+  it.each([
+    "/analyzer",
+    "/intelligence",
+    "/conflicts",
+    "/architecture",
+    "/rights",
+    "/amendments",
+    "/evidence",
+    "/reports",
+    "/settings",
+    "/results",
+    "/welcome",
+  ])("matches the workspace destination %s", (path) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
+  });
 });

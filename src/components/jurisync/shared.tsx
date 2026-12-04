@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { AlertTriangle, ArrowRight, FileSearch, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowRight, FileSearch, LoaderCircle, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { evidenceWarning } from "@/lib/jurisync";
 import type { ReactNode } from "react";
@@ -59,6 +59,14 @@ export function EmptyAnalysis() {
           Analyze a feature <ArrowRight />
         </Link>
       </Button>
+    </div>
+  );
+}
+export function LoadingWorkspace() {
+  return (
+    <div role="status" className="empty-state" aria-live="polite">
+      <LoaderCircle className="animate-spin" size={28} />
+      <p>Loading workspace…</p>
     </div>
   );
 }

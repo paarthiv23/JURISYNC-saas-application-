@@ -10,7 +10,13 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { assessFeature, blankFeature, demoFeature, type Feature } from "@/lib/jurisync";
+import {
+  assessFeature,
+  blankFeature,
+  demoFeature,
+  validateFeature,
+  type Feature,
+} from "@/lib/jurisync";
 import { DetailBlock, EmptyAnalysis, EvidenceBanner, PageHeading, Status } from "./shared";
 import { useAnalyses } from "./store";
 const countries = ["India", "United States", "European Union", "California", "Canada", "Other"];
@@ -18,10 +24,12 @@ export function Analyzer({ demo = false }: { demo?: boolean }) {
   const [feature, setFeature] = useState<Feature>(demo ? { ...demoFeature } : { ...blankFeature });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const { add } = useAnalyses();
+  const { add, loadDemo } = useAnalyses();
   const navigate = useNavigate();
-  const update = <K extends keyof Feature>(key: K, value: Feature[K]) =>
+  const update = <K extends keyof Feature>(key: K, value: Feature[K]) => {
     setFeature((prev) => ({ ...prev, [key]: value }));
+    setError("");
+  };
   const field = (key: keyof Feature, label: string, required = false, textarea = false) => (
     <div className="field">
       <label htmlFor={key}>
@@ -47,15 +55,17 @@ export function Analyzer({ demo = false }: { demo?: boolean }) {
   );
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (busy) return;
     setError("");
-    if (!feature.name.trim() || !feature.description.trim()) {
-      setError("Enter a feature name and description.");
+    const validationError = validateFeature(feature);
+    if (validationError) {
+      setError(validationError);
       return;
     }
     setBusy(true);
     try {
       await new Promise((resolve) => setTimeout(resolve, 850));
-      add(assessFeature({ ...feature }, `analysis-${Date.now()}`, false));
+      add(assessFeature({ ...feature }, `analysis-${crypto.randomUUID()}`, false));
       await navigate({ to: "/results" });
     } catch {
       setError("The illustrative assessment could not be created. Please try again.");
@@ -71,6 +81,7 @@ export function Analyzer({ demo = false }: { demo?: boolean }) {
       >
         <Button
           variant="outline"
+          disabled={busy}
           onClick={() => {
             setFeature({ ...demoFeature });
             setError("");
@@ -82,117 +93,119 @@ export function Analyzer({ demo = false }: { demo?: boolean }) {
       </PageHeading>
       <EvidenceBanner />
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_260px] gap-6">
-        <form className="panel" onSubmit={submit}>
-          <section className="form-section">
-            <h2>
-              <ScanLine />
-              01 · Feature overview
-            </h2>
-            <div className="space-y-5">
-              {field("name", "Feature name", true)}
-              {field("description", "Feature description", true, true)}
+        <form className="panel" onSubmit={submit} aria-busy={busy}>
+          <fieldset disabled={busy} className="contents">
+            <section className="form-section">
+              <h2>
+                <ScanLine />
+                01 · Feature overview
+              </h2>
+              <div className="space-y-5">
+                {field("name", "Feature name", true)}
+                {field("description", "Feature description", true, true)}
+                <div className="form-grid">
+                  <div className="field">
+                    <label htmlFor="industry">Industry</label>
+                    <select
+                      id="industry"
+                      value={feature.industry}
+                      onChange={(e) => update("industry", e.target.value)}
+                    >
+                      {[
+                        "Healthcare",
+                        "Technology",
+                        "Finance",
+                        "Retail",
+                        "Human Resources",
+                        "Other",
+                      ].map((v) => (
+                        <option key={v}>{v}</option>
+                      ))}
+                    </select>
+                  </div>
+                  {field("purpose", "Processing purpose", true)}
+                </div>
+              </div>
+            </section>
+            <section className="form-section">
+              <h2>
+                <FileText />
+                02 · Data & people
+              </h2>
               <div className="form-grid">
+                {field("dataTypes", "Data types", true)}
+                {field("subjects", "Data subjects", true)}
+                {field("retention", "Data retention period")}
                 <div className="field">
-                  <label htmlFor="industry">Industry</label>
-                  <select
-                    id="industry"
-                    value={feature.industry}
-                    onChange={(e) => update("industry", e.target.value)}
-                  >
-                    {[
-                      "Healthcare",
-                      "Technology",
-                      "Finance",
-                      "Retail",
-                      "Human Resources",
-                      "Other",
-                    ].map((v) => (
-                      <option key={v}>{v}</option>
-                    ))}
-                  </select>
-                </div>
-                {field("purpose", "Processing purpose", true)}
-              </div>
-            </div>
-          </section>
-          <section className="form-section">
-            <h2>
-              <FileText />
-              02 · Data & people
-            </h2>
-            <div className="form-grid">
-              {field("dataTypes", "Data types", true)}
-              {field("subjects", "Data subjects", true)}
-              {field("retention", "Data retention period")}
-              <div className="field">
-                <label htmlFor="sensitive">Sensitive data</label>
-                <label className="flex items-center gap-3 border border-input rounded-md px-3 h-[39px]">
-                  <input
-                    className="size-4 accent-primary"
-                    id="sensitive"
-                    type="checkbox"
-                    checked={feature.sensitive}
-                    onChange={(e) => update("sensitive", e.target.checked)}
-                  />
-                  <span className="font-normal text-[12px]">Includes sensitive information</span>
-                </label>
-              </div>
-            </div>
-          </section>
-          <section className="form-section">
-            <h2>
-              <Globe2 />
-              03 · Locations & access
-            </h2>
-            <div className="form-grid">
-              {(["collection", "storage", "access"] as const).map((key) => (
-                <div className="field" key={key}>
-                  <label htmlFor={key}>
-                    {key === "collection"
-                      ? "Data collection country"
-                      : key === "storage"
-                        ? "Data storage country"
-                        : "Data access country"}
-                  </label>
-                  <select
-                    id={key}
-                    value={feature[key]}
-                    onChange={(e) => update(key, e.target.value)}
-                  >
-                    {countries.map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
-                </div>
-              ))}
-              <div className="field">
-                <span className="text-[12px] font-semibold">Access arrangements</span>
-                {(["transfers", "thirdParty"] as const).map((key) => (
-                  <label key={key} className="flex gap-2 items-center text-[12px]">
+                  <label htmlFor="sensitive">Sensitive data</label>
+                  <label className="flex items-center gap-3 border border-input rounded-md px-3 h-[39px]">
                     <input
-                      type="checkbox"
                       className="size-4 accent-primary"
-                      checked={feature[key]}
-                      onChange={(e) => update(key, e.target.checked)}
+                      id="sensitive"
+                      type="checkbox"
+                      checked={feature.sensitive}
+                      onChange={(e) => update("sensitive", e.target.checked)}
                     />
-                    <span className="font-normal">
-                      {key === "transfers" ? "Cross-border transfers" : "Third-party access"}
-                    </span>
+                    <span className="font-normal text-[12px]">Includes sensitive information</span>
                   </label>
-                ))}
+                </div>
               </div>
-            </div>
-          </section>
-          <section className="form-section">
-            <h2>
-              <ShieldCheck />
-              04 · Security controls
-            </h2>
-            {field("controls", "Proposed security controls", false, true)}
-          </section>
+            </section>
+            <section className="form-section">
+              <h2>
+                <Globe2 />
+                03 · Locations & access
+              </h2>
+              <div className="form-grid">
+                {(["collection", "storage", "access"] as const).map((key) => (
+                  <div className="field" key={key}>
+                    <label htmlFor={key}>
+                      {key === "collection"
+                        ? "Data collection country"
+                        : key === "storage"
+                          ? "Data storage country"
+                          : "Data access country"}
+                    </label>
+                    <select
+                      id={key}
+                      value={feature[key]}
+                      onChange={(e) => update(key, e.target.value)}
+                    >
+                      {countries.map((c) => (
+                        <option key={c}>{c}</option>
+                      ))}
+                    </select>
+                  </div>
+                ))}
+                <div className="field">
+                  <span className="text-[12px] font-semibold">Access arrangements</span>
+                  {(["transfers", "thirdParty"] as const).map((key) => (
+                    <label key={key} className="flex gap-2 items-center text-[12px]">
+                      <input
+                        type="checkbox"
+                        className="size-4 accent-primary"
+                        checked={feature[key]}
+                        onChange={(e) => update(key, e.target.checked)}
+                      />
+                      <span className="font-normal">
+                        {key === "transfers" ? "Cross-border transfers" : "Third-party access"}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </section>
+            <section className="form-section">
+              <h2>
+                <ShieldCheck />
+                04 · Security controls
+              </h2>
+              {field("controls", "Proposed security controls", false, true)}
+            </section>
+          </fieldset>
           <div className="p-6 flex items-center justify-between gap-4 flex-wrap">
-            <span className="text-[10px] text-muted-foreground">
-              Session-only · illustrative assessment
+            <span className="text-[10px] text-muted-foreground" role="status">
+              {busy ? "Creating simulated assessment…" : "Session-only · illustrative assessment"}
             </span>
             <Button type="submit" disabled={busy}>
               {busy ? <LoaderCircle className="animate-spin" /> : <ScanLine />}
@@ -217,9 +230,17 @@ export function Analyzer({ demo = false }: { demo?: boolean }) {
               variant="outline"
               size="sm"
               className="mt-5 w-full"
-              onClick={() => setFeature({ ...demoFeature })}
+              disabled={busy}
+              onClick={async () => {
+                try {
+                  loadDemo();
+                  await navigate({ to: "/results" });
+                } catch {
+                  setError("The demo could not be opened. Please try again.");
+                }
+              }}
             >
-              Use this scenario <ArrowRight />
+              Run healthcare demo <ArrowRight />
             </Button>
           </section>
           <section className="detail-block">
@@ -303,7 +324,7 @@ export function Results() {
         <DetailBlock title="Missing information" items={active.missing} />
         <DetailBlock title="Recommended next steps" items={active.nextSteps} />
       </div>
-      <div className="flex gap-3 mt-6 no-print">
+      <div className="flex flex-wrap gap-3 mt-6 no-print">
         <Button asChild variant="outline">
           <Link to="/architecture">
             Explore architecture <ArrowRight />

@@ -19,7 +19,13 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { architectures, classifications, frameworks, rights, type Conflict } from "@/lib/jurisync";
+import {
+  architecturesFor,
+  classifications,
+  frameworks,
+  rights,
+  type Conflict,
+} from "@/lib/jurisync";
 import { DetailBlock, EmptyAnalysis, EvidenceBanner, PageHeading, Status } from "./shared";
 import { useAnalyses } from "./store";
 export function ConflictMatrix() {
@@ -185,8 +191,11 @@ export function ConflictMatrix() {
   );
 }
 export function ArchitectureLab() {
-  const { active } = useAnalyses();
-  const [selected, setSelected] = useState<string | null>(null);
+  const {
+    active,
+    selectedArchitecture: selected,
+    setSelectedArchitecture: setSelected,
+  } = useAnalyses();
   if (!active) return <EmptyAnalysis />;
   return (
     <>
@@ -203,11 +212,11 @@ export function ArchitectureLab() {
       </PageHeading>
       <EvidenceBanner />
       <p className="text-[12px] text-muted-foreground mb-6">
-        Possible design approaches, not guaranteed legally compliant solutions. These demo
-        alternatives address the India–US healthcare scenario.
+        Illustrative design approaches for the selected data flow, not guaranteed legally compliant
+        solutions. Applicability and implementation require review.
       </p>
       <div className="detail-grid">
-        {architectures.map((a, i) => (
+        {architecturesFor(active.feature).map((a, i) => (
           <section className="panel" key={a.name}>
             <div className="p-6">
               <Status tone={i === 0 ? "blue" : "violet"}>{a.label}</Status>
@@ -248,11 +257,12 @@ export function ArchitectureLab() {
                   </ul>
                 </div>
               ))}
-              <div className="border-t border-border pt-5 flex justify-between gap-2 items-center">
+              <div className="border-t border-border pt-5 flex flex-wrap justify-between gap-2 items-center">
                 <Status tone="warning">Legal review pending</Status>
                 <Button
                   size="sm"
                   variant={selected === a.name ? "default" : "outline"}
+                  aria-pressed={selected === a.name}
                   onClick={() => setSelected(a.name)}
                 >
                   {selected === a.name ? <Check /> : <Eye />}
@@ -473,7 +483,7 @@ export function EvidenceVault() {
         title="Evidence Vault"
         description="A traceable foundation for every legal claim. No fabricated sources or citations."
       >
-        <Button variant="outline" onClick={exportCSV}>
+        <Button variant="outline" onClick={exportCSV} disabled={filtered.length === 0}>
           <Download />
           Export CSV
         </Button>
@@ -549,7 +559,9 @@ export function EvidenceVault() {
               {filtered.length === 0 && (
                 <tr>
                   <td colSpan={7} className="text-center text-muted-foreground py-12">
-                    No evidence matches your search.
+                    {claims.length === 0
+                      ? "No evidence records yet. Create a feature assessment to begin."
+                      : "No evidence matches your search."}
                   </td>
                 </tr>
               )}

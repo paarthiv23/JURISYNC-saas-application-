@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { assessFeature, demoFeature, evidenceWarning, rights, architectures } from "@/lib/jurisync";
+import {
+  assessFeature,
+  demoFeature,
+  blankFeature,
+  validateFeature,
+  evidenceWarning,
+  rights,
+  architectures,
+  architecturesFor,
+} from "@/lib/jurisync";
 describe("JuriSync legal safeguards", () => {
   it("does not establish a conflict from Indian storage and US support or audit access", () => {
     const a = assessFeature(demoFeature);
@@ -55,5 +64,38 @@ describe("JuriSync legal safeguards", () => {
     const a = assessFeature({ ...demoFeature, retention: "", controls: "" });
     expect(a.missing).toContain("Retention schedule and deletion process");
     expect(a.missing).toContain("Security controls and implementation evidence");
+  });
+  it("accepts complete user input for a structured analysis", () => {
+    const feature = {
+      ...demoFeature,
+      name: "My support tool",
+      description: "A user-entered healthcare feature",
+    };
+    expect(validateFeature(feature)).toBeNull();
+    const analysis = assessFeature(feature, "custom");
+    expect(analysis.feature).toEqual(feature);
+    expect(analysis.frameworks).toEqual(["India DPDP Act", "HIPAA"]);
+    expect(analysis.missing.length).toBeGreaterThan(0);
+    expect(analysis.nextSteps).toHaveLength(4);
+  });
+  it.each(["name", "description", "purpose", "dataTypes", "subjects"] as const)(
+    "rejects whitespace-only %s input",
+    (key) => expect(validateFeature({ ...demoFeature, [key]: "   " })).not.toBeNull(),
+  );
+  it("rejects an empty feature", () => {
+    expect(validateFeature(blankFeature)).not.toBeNull();
+  });
+  it("uses the selected storage and access countries in both architecture alternatives", () => {
+    const options = architecturesFor({
+      ...demoFeature,
+      storage: "Canada",
+      access: "European Union",
+    });
+    expect(options).toHaveLength(2);
+    for (const option of options) {
+      expect(option.nodes[0]).toBe("Canada data storage");
+      expect(option.nodes[2]).toContain("European Union");
+      expect(option.nodes.join(" ")).not.toContain("Indian");
+    }
   });
 });

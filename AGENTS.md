@@ -33,3 +33,5 @@ use the editor.
 - Keep each workspace destination in its own TanStack route with shared navigation in the root shell, so every screen is directly addressable.
 - Keep hackathon analyses in a root React context with deterministic browser-safe assessment logic; session-only demo data avoids implying connected AI or persistent legal records.
 - Separate legal evidence status from applicability and engineering controls; illustrative assessments must never generate statutory citations or declare compliance.
+- Scope rights review and architecture selection to analysis IDs in the root context so navigation and report switching retain each assessment's decisions.
+- Derive architecture diagram locations from the active feature and reuse them in reports to avoid presenting India-specific flows for other inputs.

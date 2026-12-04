@@ -25,7 +25,7 @@ import { frameworks } from "@/lib/jurisync";
 import { PageHeading, Status } from "./shared";
 import { useAnalyses } from "./store";
 export function Dashboard() {
-  const { analyses, select } = useAnalyses();
+  const { analyses, select, loadDemo } = useAnalyses();
   const evidence = analyses.reduce((n, a) => n + a.conflicts.length, 0);
   const metrics = [
     {
@@ -123,7 +123,7 @@ export function Dashboard() {
               </Link>
             </Button>
             <Button asChild variant="outline" size="sm">
-              <Link to="/analyzer" search={{ demo: true }}>
+              <Link to="/results" onClick={loadDemo}>
                 <FlaskConical />
                 Try demo scenario
               </Link>
@@ -337,7 +337,7 @@ export function Dashboard() {
                 </ResponsiveContainer>
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                   <span className="text-[23px] font-bold">{evidence}</span>
-                  <span className="text-[8px] text-muted-foreground">demo claims</span>
+                  <span className="text-[8px] text-muted-foreground">unverified claims</span>
                 </div>
               </div>
               <div className="space-y-3 text-[10px] flex-1">

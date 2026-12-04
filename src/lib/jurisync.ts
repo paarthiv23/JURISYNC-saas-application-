@@ -116,6 +116,17 @@ export type Analysis = {
   created: string;
   demo: boolean;
 };
+export function validateFeature(feature: Feature): string | null {
+  const required: [keyof Feature, string][] = [
+    ["name", "feature name"],
+    ["description", "feature description"],
+    ["purpose", "processing purpose"],
+    ["dataTypes", "data types"],
+    ["subjects", "data subjects"],
+  ];
+  const missing = required.filter(([key]) => !String(feature[key]).trim());
+  return missing.length ? `Enter ${missing.map(([, label]) => label).join(", ")}.` : null;
+}
 export function assessFeature(feature: Feature, id = "analysis", demo = false): Analysis {
   const locations = [feature.collection, feature.storage, feature.access];
   const jurisdictions = [...new Set(locations.filter(Boolean))];
@@ -262,6 +273,18 @@ export const architectures = [
     risks: ["Re-identification from residual fields", "Emergency access and privilege abuse"],
   },
 ];
+export function architecturesFor(feature: Feature) {
+  return architectures.map((architecture, index) => ({
+    ...architecture,
+    nodes: [
+      `${feature.storage} data storage`,
+      index === 0 ? "Role-based gateway" : "Masked access layer",
+      index === 0
+        ? `Controlled access · ${feature.access}`
+        : `Approved session · ${feature.access}`,
+    ],
+  }));
+}
 export function pageHead(title: string, description: string) {
   return {
     meta: [

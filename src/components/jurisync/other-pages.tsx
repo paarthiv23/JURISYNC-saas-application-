@@ -20,7 +20,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { architectures, frameworks, rights } from "@/lib/jurisync";
+import { architecturesFor, frameworks, rights } from "@/lib/jurisync";
 import heroAsset from "@/assets/jurisync-architecture.png.asset.json";
 import { Brand, DetailBlock, EmptyAnalysis, EvidenceBanner, PageHeading, Status } from "./shared";
 import { useAnalyses } from "./store";
@@ -59,6 +59,7 @@ export function AmendmentSimulator() {
               onChange={(e) => {
                 setPrevious(e.target.value);
                 setRan(false);
+                setError("");
               }}
             />
           </div>
@@ -72,6 +73,7 @@ export function AmendmentSimulator() {
               onChange={(e) => {
                 setUpdated(e.target.value);
                 setRan(false);
+                setError("");
               }}
             />
           </div>
@@ -142,14 +144,15 @@ export function AmendmentSimulator() {
   );
 }
 export function Reports() {
-  const { active, analyses, select, rightsStatus } = useAnalyses();
+  const { active, analyses, select, rightsStatus, selectedArchitecture } = useAnalyses();
   if (!active) return <EmptyAnalysis />;
   function download() {
     const report = {
       label: "JuriSync illustrative assessment — not legal advice",
       evidenceStatus: "INSUFFICIENT VERIFIED LEGAL EVIDENCE — Legal verification required.",
       analysis: active,
-      architectureAlternatives: architectures,
+      architectureAlternatives: active ? architecturesFor(active.feature) : [],
+      selectedArchitecture,
       rightsAssessment: rights.map((r) => ({
         right: r,
         status: rightsStatus[r] ?? "Not Verified",
@@ -207,6 +210,11 @@ export function Reports() {
             ["Industry", active.feature.industry],
             ["Data types", active.feature.dataTypes],
             ["Retention", active.feature.retention || "Not specified"],
+            ["Collection", active.feature.collection],
+            ["Storage", active.feature.storage],
+            ["Access", active.feature.access],
+            ["Data subjects", active.feature.subjects],
+            ["Purpose", active.feature.purpose],
             ["Evidence status", "Unverified"],
           ].map(([k, v]) => (
             <div key={k}>
@@ -231,8 +239,11 @@ export function Reports() {
         />
         <DetailBlock
           title="Architecture alternatives"
-          items={architectures.map((a) => `${a.label}: ${a.name} — ${a.summary}`)}
+          items={architecturesFor(active.feature).map(
+            (a) => `${a.label}: ${a.name} — ${a.summary}`,
+          )}
         >
+          <p>Selected for review: {selectedArchitecture ?? "No alternative selected"}.</p>
           <p className="mt-4">Possible designs only; no guaranteed legal compliance.</p>
         </DetailBlock>
         <DetailBlock
@@ -262,6 +273,7 @@ export function Settings() {
   const { workspaceName, setWorkspaceName, reset } = useAnalyses();
   const [name, setName] = useState(workspaceName);
   const [confirm, setConfirm] = useState(false);
+  const [error, setError] = useState("");
   return (
     <>
       <PageHeading
@@ -274,6 +286,11 @@ export function Settings() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
+              if (!name.trim()) {
+                setError("Enter a workspace name, not only spaces.");
+                return;
+              }
+              setError("");
               setWorkspaceName(name.trim());
               toast.success("Workspace name updated for this session.");
             }}
@@ -285,9 +302,17 @@ export function Settings() {
                 maxLength={50}
                 id="workspace-name"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setError("");
+                }}
               />
             </div>
+            {error && (
+              <p role="alert" className="text-destructive text-sm mt-3">
+                {error}
+              </p>
+            )}
             <Button className="mt-5" type="submit">
               <Save />
               Save changes
@@ -352,6 +377,7 @@ export function Settings() {
   );
 }
 export function Welcome() {
+  const { loadDemo } = useAnalyses();
   return (
     <div>
       <header className="bg-sidebar flex items-center justify-between px-[7%] py-6 gap-5">
@@ -392,7 +418,7 @@ export function Welcome() {
               </Link>
             </Button>
             <Button asChild variant="secondary" size="lg">
-              <Link to="/analyzer" search={{ demo: true }}>
+              <Link to="/results" onClick={loadDemo}>
                 <FlaskConical />
                 Try the demo
               </Link>
